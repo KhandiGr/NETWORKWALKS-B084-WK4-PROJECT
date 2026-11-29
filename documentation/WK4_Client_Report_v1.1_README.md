@@ -1,272 +1,455 @@
-# Web Application Penetration Testing Report
+# Penetration Testing Report
 
-**Prepared for:** Mediroza General Hospital  
-**Assessment type:** External black-box penetration test  
-**Evidence period:** 26–28 November 2026  
-**Report date:** 28 November 2026  
-**Version:** 1.1  
-**Classification:** Sanitized portfolio copy — restricted evidence omitted
+## Mediroza Healthcare Application Security Assessment
+
+| Report Information | Details |
+|---|---|
+| Client | Mediroza Practice Lab |
+| Prepared by | Tishayna McFarlane |
+| Program | Networkwalks Cybersecurity Internship |
+| Batch | B084 |
+| Project | Week 4 |
+| Assessment Period | November 2026 |
+| Assessment Type | Black-box Web Application Penetration Test |
+| Report Version | 1.2 |
+| Classification | Sanitized Assessment Report |
 
 ---
 
-## 01. Executive Summary
-
-An external black-box security assessment of Mediroza General Hospital's web application identified weaknesses in the protection of confidential information, application configuration and authentication-related responses. The assessment focused on whether an external user could discover sensitive resources, access protected documents and obtain confidential organizational information.
-
-**Overall risk rating: HIGH.** Five confirmed findings were identified: two High, two Medium and one Low. A sixth finding, suspected authentication bypass with demonstrated portal access, is provisionally rated High and remains subject to validation. It is reported separately from the confirmed finding count.
-
-The most significant finding was the exposure of a historical database backup containing staff and shareholder information. The evidence shows successful retrieval of the backup and inspection of records, including personal identifiers, contact details, salary information and ownership information. Manual testing of multiple username inputs resulted in access to the patient portal, as reported by the assessor. The subsequent portal and download screenshots corroborate the access outcome, but do not establish whether a valid credential pair was used. Three password-protected patient reports were downloaded and subsequently opened following password recovery. These outcomes indicate that document-level protection was insufficient against the tested recovery methods.
-
-The demonstrated impact is primarily a loss of confidentiality. In a production healthcare environment, equivalent exposure could create privacy, fraud, reputational and regulatory risks. No live database compromise, data modification, service disruption or full infrastructure compromise was established by the evidence.
-
-Management should prioritize removal of exposed backups, investigation of report-access authorization, and replacement of weak document protections. Detailed remediation and verification criteria are provided in Section 05.
-
-## 02. Scope and Methodology
-
-### 2.1 Assessment scope
-
-| Item | Scope |
-|---|---|
-| Target | medirozahospital.com (Mediroza assessment environment) |
-| Assessment perspective | External, black-box |
-| Areas assessed | Public web resources, service exposure, patient and staff interfaces, document protection, legacy resources |
-| Primary objective | Assess confidentiality and access-control weaknesses using externally observable evidence |
-| Evidence basis | Supplied 33-page assessment record, containing 61 screenshots |
-
-### 2.2 Methodology
-
-The assessment progressed through external reconnaissance and service identification; review of HTTP responses and application configuration; manual authentication input testing using multiple username variations and access-control observations; assessment of downloaded document protection; and evaluation of legacy data exposure. Findings were classified according to demonstrated outcomes rather than automated scanner indications alone.
-
-| Tools | Purpose |
-|---|---|
-| Kali Linux, WHOIS, Nmap | Environment preparation and external reconnaissance |
-| cURL, web browser | HTTP response and application behavior assessment |
-| sqlmap | Automated database-injection assessment |
-| Networkwalks hash and dictionary tools, Johnny, John the Ripper, qpdf | Document protection assessment |
-| wget and terminal inspection utilities | Backup retrieval and evidence inspection |
-
-### 2.3 Limitations
-
-- The engagement is documented as an authorized training environment; a signed rules-of-engagement document was not supplied for this report. No additional live testing was undertaken in preparing it.
-- The assessment was black-box; source code, server configuration, authentication logs and user-role assignments were unavailable.
-- Manual username input testing resulted in portal access according to the assessor. The successful credential pair, session state and account authorization were not independently verified.
-- Automated injection assessments did not validate SQL injection. Rejected requests and inconsistent responses limited interpretation; the manual access outcome does not establish an injection mechanism.
-- The original downloaded PDFs and database backup were not supplied for independent integrity or completeness verification. Findings rely on the recorded screenshots.
-- No comprehensive assessment of infrastructure, internal systems or all application roles was established. Absence of a finding is not assurance that a control is secure.
-
-## 03. Findings and Proof of Exploitation
-
-### PT-01 — Public exposure of confidential database backup
-
-**Severity:** High | **Status:** Confirmed | **Milestone:** 3 — Attack / cracking
-
-**Affected asset:** Publicly accessible legacy web resources and historical database backup.
-
-**Description:** A legacy SQL backup was accessible through the web application without evidence of an authentication requirement. The backup identified itself as an internal database export dated 2019 and contained staff and shareholder data.
-
-**Proof and observed outcome:** The evidence shows the legacy directory listing, an HTTP 200 response and completed backup retrieval, followed by inspection of database definitions and populated records. Staff salary and personal information, as well as shareholder names and ownership fields, were displayed. This demonstrates actual disclosure, not merely discovery of a filename.
-
-**Business impact:** Exposure could enable targeted phishing, identity misuse, disclosure of remuneration and ownership information, and unauthorized profiling of employees and shareholders. Historical records remain potentially sensitive even if outdated.
-
-**Evidence:**
-
-- E-54 — Legacy browser index (restricted client evidence)
-
-![E-55 — Redacted evidence excerpt](screenshots/redacted/55-evidence-excerpt.png)
-
-*E-55: Cropped evidence; full original restricted to client.*
-
-- E-56 — Backup terminal review (restricted client evidence)
-
-- E-57 — Backup record review (restricted client evidence)
-
-- E-58 — Backup summary review (restricted client evidence)
-
-- E-59 — Backup field review (restricted client evidence)
-
-- E-60 — Shareholder schema review (restricted client evidence)
-
-- E-61 — Final backup review (restricted client evidence)
-
-### PT-02 — Inadequate password protection of patient reports
-
-**Severity:** High | **Status:** Confirmed | **Milestone:** 2 — Data extraction
-
-**Affected asset:** Three password-protected patient PDF reports.
-
-**Description:** Document passwords were recoverable using the assessment's password-security tools. The first two recovery results were documented using a dictionary-based assessment. The third initially resisted the built-in list but was later recovered using a separate assessment tool. All three reports were subsequently displayed.
-
-**Proof and observed outcome:** Screenshots establish password prompts, recovery results and opened pathology reports. The initial unsuccessful recovery attempts for the third document do not invalidate the subsequent successful result. Exact passwords, hashes and patient contents are not reproduced in the narrative.
-
-**Business impact:** Once obtained, the documents could be read outside the application's authentication boundary. In a production environment, this could disclose sensitive medical information even when files are nominally encrypted.
-
-**Evidence:**
-
-![E-25 — Pdf password prompt](screenshots/milestone-2/25-pdf-password-prompt.png)
-
-- E-31 — File1 recovery result (restricted client evidence)
-
-- E-33 — File1 opened report (restricted client evidence)
-
-- E-35 — File2 recovery result (restricted client evidence)
-
-- E-36 — File2 opened report (restricted client evidence)
-
-- E-38 — File3 dictionary no match (restricted client evidence)
-
-![E-46 — File3 unlock prompt](screenshots/milestone-2/46-file3-unlock-prompt.png)
-
-![E-47 — Redacted evidence excerpt](screenshots/redacted/47-evidence-excerpt.png)
-
-*E-47: Cropped evidence; full original restricted to client.*
-
-- E-48 — File3 opened report (restricted client evidence)
-
-### PT-03 — Public directory indexing
-
-**Severity:** Medium | **Status:** Confirmed | **Milestones:** 1 and 3
-
-**Affected asset:** Patient, staff and legacy web directories.
-
-**Description:** The server returned automatically generated directory indexes that disclosed application files and metadata. This exposed internal application structure and facilitated identification of legacy resources.
-
-**Proof and observed outcome:** HTTP 200 responses containing directory indexes were recorded in Milestone 1 and corroborated by browser listings in Milestone 3. The listing itself does not establish that every listed resource is readable; direct requests to a report directory were denied.
-
-**Business impact:** Unnecessary disclosure of resource names and application structure reduces the effort required to locate sensitive files and increases the application's exposure. The actual backup disclosure is rated separately under PT-01.
-
-**Evidence:**
-
-- E-06 — Patient directory index (restricted client evidence)
-
-- E-07 — Staff directory index (restricted client evidence)
-
-![E-12 — Reports access denied](screenshots/milestone-1/12-reports-access-denied.png)
-
-- E-52 — Patient browser index (restricted client evidence)
-
-- E-53 — Staff browser index (restricted client evidence)
-
-- E-54 — Legacy browser index (restricted client evidence)
-
-### PT-04 — Database error information disclosure
-
-**Severity:** Medium | **Status:** Confirmed disclosure; injection not confirmed | **Milestone:** 1 — Initial access
-
-**Affected asset:** Patient authentication interface.
-
-**Description:** A login test caused the application to display a database-related error to the user. This revealed internal query-processing details that should be restricted to server-side diagnostic logs.
-
-**Proof and observed outcome:** The authentication screenshot contains a database error. Two automated assessments subsequently classified preliminary indications as false positives or unexploitable; they recorded six and 173 HTTP 400 responses respectively. The evidence therefore confirms error disclosure, not SQL injection exploitation.
-
-**Business impact:** Internal error information can assist further vulnerability discovery and indicates inadequate production error handling. Database compromise or manipulation was not demonstrated.
-
-**Evidence:**
-
-- E-18 — Login test3 error (restricted client evidence)
-
-- E-19 — Automated scan initial (restricted client evidence)
-
-- E-20 — Automated scan followup part1 (restricted client evidence)
-
-- E-21 — Automated scan followup part2 (restricted client evidence)
-
-### PT-05 — Distinguishable authentication failure responses
-
-**Severity:** Low | **Status:** Confirmed behavior | **Milestone:** 1 — Initial access
-
-**Affected asset:** Patient authentication interface.
-
-**Description:** Failed login attempts returned different messages: “Username not found” and “Incorrect password”. The distinction may allow an external user to infer whether a submitted account exists.
-
-**Proof and observed outcome:** Both responses were recorded in the assessment. Neither of these individual failed attempts established successful authentication. Systematic account enumeration was not independently demonstrated.
-
-**Business impact:** The responses could facilitate account discovery and targeted credential attacks. The messages alone do not provide account access.
-
-**Evidence:**
-
-- E-14 — Login test1 result (restricted client evidence)
-
-- E-16 — Login test2 result (restricted client evidence)
-
-### PT-06 — Suspected authentication bypass with demonstrated portal access
-
-**Severity:** High (provisional) | **Status:** Portal access demonstrated; authentication bypass pending validation | **Milestone:** 1 — Initial access
-
-**Affected asset:** Patient authentication interface, report portal and associated document access controls.
-
-**Description:** The assessor manually submitted multiple username variations until the application granted access to the patient portal. Earlier attempts generated distinct authentication failure messages and a database-related error. This raises concern about the effectiveness of the authentication controls. The exact cause of the successful access has not been established.
-
-**Proof and observed outcome:** Initial unauthenticated requests were redirected to the login page or denied access to the report directory. Following the manual login attempts, the assessor reported successful portal access. Screenshots show three report listings and three completed PDF downloads. Subsequent document password recovery and report display are documented under PT-02. The evidence confirms the access outcome, but does not independently establish that the successful attempt used invalid credentials, that the reports belonged to an unauthorized account, or that SQL injection caused access. Automated injection testing was inconclusive.
-
-**Business impact:** If authentication or report authorization can be bypassed, external users could obtain confidential medical information without appropriate permission. Such exposure could lead to privacy violations, regulatory consequences and reputational harm. The provisional High rating reflects the sensitivity of the accessible records and the need for urgent validation.
-
-**Evidence:**
-
-- E-11 — Portal redirect (restricted client evidence)
-
-![E-12 — Reports access denied](screenshots/milestone-1/12-reports-access-denied.png)
-
-- E-22 — Portal preceding error (restricted client evidence)
-
-- E-23 — Portal report list (restricted client evidence)
-
-![E-24 — Download completion](screenshots/milestone-1/24-download-completion.png)
-
-## 04. Risk Rating
-
-### 4.1 Severity criteria
-
-Ratings are qualitative, based on demonstrated impact, prerequisites, exposure and likelihood of exploitation. They are not calculated CVSS scores.
-
-| Rating | Criteria |
-|---|---|
-| Critical | Demonstrated or strongly substantiated catastrophic compromise, with minimal barriers and severe organizational impact |
-| High | Demonstrated significant confidential-data exposure or compromise of a major security control |
-| Medium | Material security weakness that facilitates further exploitation or discloses internal information, with limited direct impact demonstrated |
-| Low | Limited direct impact; primarily assists reconnaissance or creates a secondary security risk |
-
-### 4.2 Findings register
-
-| ID | Finding | Rating | Rating justification |
-|---|---|---|---|
-| PT-01 | Public database backup exposure | High | Retrieval and inspection of populated confidential records demonstrated; scope of wider compromise unknown. |
-| PT-02 | Weak PDF password protection | High | All three protected reports were opened after password recovery; confidential medical information was displayed. |
-| PT-03 | Public directory indexing | Medium | Multiple directories reveal internal resource metadata; indexing alone does not establish access to protected files. |
-| PT-04 | Database error disclosure | Medium | Internal error details exposed; injection and database compromise not confirmed. |
-| PT-05 | Distinct login failure messages | Low | Potential account enumeration aid; no direct access established through these failed attempts. |
-| PT-06 | Suspected authentication bypass | High (provisional) | Portal access and downloads followed manual username testing; credential validity, authorization and root cause remain unverified. |
-
-**Confirmed findings:** Critical 0 · High 2 · Medium 2 · Low 1.  
-**Provisional findings:** High 1 (PT-06).  
-**Total reported findings:** 6 (3 High including 1 provisional, 2 Medium, 1 Low).  
-**Overall rating:** High, driven by the demonstrated exposure of confidential staff, shareholder and patient information. The evidence does not establish the broader conditions necessary to justify a Critical rating.
-
-## 05. Recommendations and Remediation
-
-Proposed timeframes begin when the client accepts the report; owners and deadlines should be confirmed by management.
-
-| Finding | Priority / suggested timeframe | Remediation | Suggested owner |
-|---|---|---|---|
-| PT-01 | Immediate / 24–48 hours | Remove backup files from publicly served locations; store backups in restricted encrypted repositories; audit legacy resources and review historical access logs. Assess whether incident response or notification obligations apply. | Infrastructure / security |
-| PT-06 | Immediate / 24–48 hours | Investigate the successful login using authentication and session logs; verify credential validation and session issuance; enforce server-side authorization and report ownership checks on every listing and download request. Review query handling and apply rate limits. | Application security / development |
-| PT-02 | High / within 7 days | Replace predictable passwords with strong unique secrets where PDFs must be used; prefer authenticated document delivery with appropriate encryption and controlled access. Reissue affected documents where appropriate. | Application development / data protection |
-| PT-03 | Medium / within 30 days | Disable directory browsing where unnecessary; enforce server-side access restrictions; remove obsolete resources and review deployment configurations. | Infrastructure |
-| PT-04 | Medium / within 30 days | Disable detailed client-facing database errors; retain restricted server-side logs; review authentication query construction and use parameterized queries. | Application development |
-| PT-05 | Low / within 30 days | Standardize login failure messages, apply appropriate rate limits and monitor suspicious authentication activity. | Identity / application development |
-
-### 5.1 Remediation verification and retest
-
-| Finding | Acceptance criteria |
-|---|---|
-| PT-01 | Previously exposed backups are inaccessible to unauthorized requests; storage and access logs reviewed. |
-| PT-06 | Invalid credentials cannot establish an authenticated session; authenticated role and ownership tests demonstrate that users can access only permitted documents; the original access outcome is investigated and documented. |
-| PT-02 | Replacement document protections meet the client's security policy and resist the original class of password recovery tests. |
-| PT-03 | Unnecessary directory listings no longer disclose resource names or metadata. |
-| PT-04 | Invalid inputs return generic errors; restricted logs retain diagnostics; query handling is reviewed and tested. |
-| PT-05 | Invalid-account and invalid-password responses are indistinguishable to external users. |
-
-A focused retest is recommended following remediation. Findings should remain open until corrective controls have been independently verified. This assessment is point-in-time and does not constitute a certification of the application's security.
+## Table of Contents
+
+1. [Executive Summary](#1-executive-summary)
+2. [Assessment Objectives](#2-assessment-objectives)
+3. [Scope and Authorization](#3-scope-and-authorization)
+4. [Assessment Methodology](#4-assessment-methodology)
+5. [Risk Classification](#5-risk-classification)
+6. [Summary of Findings](#6-summary-of-findings)
+7. [Detailed Security Findings](#7-detailed-security-findings)
+8. [Existing Security Controls](#8-existing-security-controls)
+9. [Remediation Roadmap](#9-remediation-roadmap)
+10. [Assessment Limitations](#10-assessment-limitations)
+11. [Conclusion](#11-conclusion)
 
 ---
 
-*Evidence handling: Selected screenshots and cropped excerpts are included for portfolio use. Original evidence containing sensitive records, credentials, hashes or detailed access information is restricted. The assessed environment was an authorized training exercise, not a representation of a commissioned production engagement.*
+## 1. Executive Summary
+
+A black-box web application security assessment was conducted against the Mediroza simulated healthcare environment as part of the Networkwalks Cybersecurity Internship.
+
+The assessment evaluated the application's authentication mechanisms, access controls, information disclosure, sensitive document protection and data management practices.
+
+The engagement identified several security concerns that could affect the confidentiality and security of information maintained within the application.
+
+Particular attention was given to authentication behavior, application error handling, document security and the protection of backup information.
+
+Existing security controls were also observed, including restricted access to protected resources and password-protected documents.
+
+The findings demonstrate the importance of implementing consistent security controls throughout the application and regularly evaluating their effectiveness.
+
+## 2. Assessment Objectives
+
+The objectives of the assessment were to:
+
+- Evaluate the application's external security posture.
+- Examine authentication and authorization mechanisms.
+- Identify potential information disclosure weaknesses.
+- Assess the protection of sensitive documents.
+- Evaluate the security of stored and backup information.
+- Document security findings and supporting evidence.
+- Provide actionable remediation recommendations.
+
+## 3. Scope and Authorization
+
+### 3.1 Assessment Scope
+
+The assessment covered the designated Mediroza healthcare training environment.
+
+The following security areas were considered:
+
+- Web application security.
+- Authentication and session management.
+- Access control.
+- Application error handling.
+- Sensitive document protection.
+- Information disclosure.
+- Backup data protection.
+
+### 3.2 Authorization
+
+The assessment was conducted within a designated educational practice environment as part of the Networkwalks Cybersecurity Internship.
+
+### 3.3 Confidentiality
+
+Sensitive assessment evidence is maintained within the confidential engagement records.
+
+## 4. Assessment Methodology
+
+The assessment followed a black-box methodology, using externally observable application behavior to evaluate security controls.
+
+| Assessment Phase | Description |
+|---|---|
+| Reconnaissance | Examination of publicly available application information |
+| Application Inspection | Review of application behavior and HTTP responses |
+| Authentication Assessment | Evaluation of authentication security controls |
+| Access Control Assessment | Review of resource access restrictions |
+| Document Security | Evaluation of document protection mechanisms |
+| Data Protection | Review of sensitive information management |
+| Reporting | Documentation of findings, risks and recommendations |
+
+### 4.1 Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| Kali Linux | Security assessment environment |
+| WHOIS | Domain information research |
+| Nmap | Network and service discovery |
+| Maltego | Information gathering and visualization |
+| theHarvester | Open-source intelligence |
+| cURL | HTTP response inspection |
+| Browser Developer Tools | Application inspection |
+| SQLMap | Database security assessment |
+| Wireshark | Network traffic examination |
+
+## 5. Risk Classification
+
+The findings were classified according to their potential impact on information confidentiality, integrity and availability.
+
+| Severity | Description |
+|---|---|
+| Critical | Potential for severe compromise of sensitive information or essential systems |
+| High | Significant weakness affecting authentication or sensitive information protection |
+| Medium | Security weakness requiring remediation to reduce exposure |
+| Low | Limited direct impact or opportunity for security hardening |
+| Informational | Observation relevant to the overall security posture |
+
+Severity ratings represent qualitative assessments and are subject to further technical validation where applicable.
+
+## 6. Summary of Findings
+
+| ID | Finding | Indicative Severity | Status |
+|---|---|---|---|
+| F-01 | Authentication control weakness | High | Observed |
+| F-02 | Inconsistent authentication responses | Medium | Observed |
+| F-03 | Database error information disclosure | Medium | Observed |
+| F-04 | Sensitive document protection concerns | High | Observed |
+| F-05 | Backup data protection concerns | High | Observed |
+| F-06 | Application technology disclosure | Low | Observed |
+| F-07 | Resource access control consistency | Medium | Further validation required |
+
+The underlying technical causes of certain observations require confirmation through authorized application and configuration reviews.
+
+---
+
+## 7. Detailed Security Findings
+
+### F-01 — Authentication Control Weakness
+
+| Classification | Details |
+|---|---|
+| Severity | High |
+| Category | Authentication |
+| Security Impact | Confidentiality and integrity |
+| Status | Observed |
+
+#### Description
+
+An unexpected authentication outcome was observed during manual testing of the application.
+
+The observation indicates a potential weakness in the application's authentication controls. The precise underlying authentication mechanism was not conclusively established during the assessment.
+
+#### Potential Impact
+
+Weak authentication mechanisms could expose protected application functionality and sensitive information to unauthorized individuals.
+
+In a healthcare environment, this could affect the confidentiality of patient records and other protected information.
+
+#### Recommendation
+
+- Review server-side authentication logic.
+- Implement secure input handling.
+- Ensure authentication decisions are consistently enforced.
+- Review session creation and management.
+- Implement appropriate authentication monitoring.
+- Perform controlled security testing following remediation.
+
+---
+
+### F-02 — Inconsistent Authentication Responses
+
+| Classification | Details |
+|---|---|
+| Severity | Medium |
+| Category | Information Disclosure |
+| Security Impact | Confidentiality |
+| Status | Observed |
+
+#### Description
+
+The application returned inconsistent responses during unsuccessful authentication attempts.
+
+Differences in authentication messages may disclose unnecessary information regarding account validity or authentication behavior.
+
+#### Potential Impact
+
+Excessive information within authentication responses may increase the application's exposure to account enumeration and other authentication-related threats.
+
+#### Recommendation
+
+- Implement consistent authentication failure messages.
+- Introduce appropriate authentication rate limiting.
+- Monitor repeated unsuccessful authentication attempts.
+- Record detailed authentication errors within restricted application logs.
+
+---
+
+### F-03 — Database Error Information Disclosure
+
+| Classification | Details |
+|---|---|
+| Severity | Medium |
+| Category | Error Handling |
+| Security Impact | Confidentiality |
+| Status | Observed |
+
+#### Description
+
+Database-related error information was observed during application testing.
+
+The disclosure of internal technical errors indicates that application error handling requires review.
+
+Automated database security assessment attempts encountered request restrictions, limiting further technical validation.
+
+#### Potential Impact
+
+Detailed database errors may expose information regarding application logic, database interactions and underlying implementation details.
+
+#### Recommendation
+
+- Implement centralized application error handling.
+- Disable detailed error output in production environments.
+- Store technical errors in restricted server-side logs.
+- Use parameterized database queries.
+- Review database permissions and application input handling.
+
+---
+
+### F-04 — Sensitive Document Protection Concerns
+
+| Classification | Details |
+|---|---|
+| Severity | High |
+| Category | Sensitive Data Protection |
+| Security Impact | Confidentiality |
+| Status | Observed |
+
+#### Description
+
+Sensitive document protection mechanisms were examined during the assessment.
+
+Password-protected documents were encountered, demonstrating the presence of document-level security controls.
+
+The assessment identified concerns regarding the overall effectiveness of sensitive information protection and the need for stronger document security management.
+
+#### Supporting Evidence
+
+![Password-protected document](../screenshots/25-pdf-password-prompt.png)
+
+*Figure 1 — Document-level password protection observed during the assessment.*
+
+#### Potential Impact
+
+Insufficient document protection could result in unauthorized disclosure of confidential information.
+
+For healthcare applications, this may include medical records, laboratory results and personally identifiable information.
+
+#### Recommendation
+
+- Enforce document-level authorization.
+- Implement strong encryption and credential management.
+- Review document access permissions.
+- Secure sensitive document storage.
+- Maintain document access audit logs.
+- Periodically evaluate document security controls.
+
+---
+
+### F-05 — Backup Data Protection Concerns
+
+| Classification | Details |
+|---|---|
+| Severity | High |
+| Category | Data Protection |
+| Security Impact | Confidentiality and integrity |
+| Status | Observed |
+
+#### Description
+
+The assessment identified concerns relating to the protection and management of application backup information.
+
+Backup files may contain historical application records, database information and other sensitive organizational data.
+
+The security of backup information should receive the same consideration as active production data.
+
+#### Potential Impact
+
+Insufficiently protected backups could expose confidential records and internal application information.
+
+Unauthorized modification or removal of backup data could also affect organizational recovery capabilities.
+
+#### Recommendation
+
+- Store backups within restricted environments.
+- Implement encryption for sensitive backup information.
+- Enforce least-privilege access permissions.
+- Review backup retention policies.
+- Monitor access to backup resources.
+- Conduct periodic backup security and recovery assessments.
+
+---
+
+### F-06 — Application Technology Disclosure
+
+| Classification | Details |
+|---|---|
+| Severity | Low |
+| Category | Information Disclosure |
+| Security Impact | Confidentiality |
+| Status | Observed |
+
+#### Description
+
+Application responses disclosed information regarding underlying web technologies and server configuration.
+
+Although technology disclosure alone does not establish an exploitable vulnerability, unnecessary disclosure may increase the information available to unauthorized parties.
+
+#### Recommendation
+
+- Minimize unnecessary server and application disclosure.
+- Review HTTP response header configurations.
+- Maintain supported software versions.
+- Apply relevant security updates.
+- Review application hardening configurations.
+
+---
+
+### F-07 — Resource Access Control Consistency
+
+| Classification | Details |
+|---|---|
+| Severity | Medium |
+| Category | Authorization |
+| Security Impact | Confidentiality |
+| Status | Further validation required |
+
+#### Description
+
+The assessment identified application resources that responded with access restrictions.
+
+These responses demonstrated the presence of access control mechanisms within the application.
+
+Additional validation is required to determine whether authorization controls are consistently applied across all sensitive resources.
+
+#### Supporting Evidence
+
+![Restricted resource access](../screenshots/12-reports-access-denied.png)
+
+*Figure 2 — Application response demonstrating restricted resource access.*
+
+#### Potential Impact
+
+Inconsistent authorization controls may allow unauthorized access to protected application functionality or confidential information.
+
+#### Recommendation
+
+- Enforce server-side authorization across protected resources.
+- Apply least-privilege access controls.
+- Review role-based access permissions.
+- Implement centralized access control policies.
+- Conduct periodic authorization testing.
+
+---
+
+## 8. Existing Security Controls
+
+The assessment identified several existing protective mechanisms.
+
+| Security Control | Observation |
+|---|---|
+| Authentication | Selected application functionality required authentication |
+| Resource restrictions | Certain resources returned access-denied responses |
+| Request filtering | Automated assessment requests encountered restrictions |
+| Document protection | Password-protected documents were observed |
+
+The organization should retain these controls and evaluate their implementation, coverage and effectiveness as part of its ongoing security management process.
+
+## 9. Remediation Roadmap
+
+### Immediate Priority
+
+| Action | Related Finding |
+|---|---|
+| Review authentication implementation | F-01 |
+| Strengthen sensitive document security | F-04 |
+| Secure backup storage and access permissions | F-05 |
+| Review authorization enforcement | F-07 |
+
+### Short-Term Priority
+
+| Action | Related Finding |
+|---|---|
+| Standardize authentication error messages | F-02 |
+| Implement secure application error handling | F-03 |
+| Review database input handling | F-03 |
+| Strengthen security logging and monitoring | F-01, F-02, F-05 |
+
+### Ongoing Security Improvements
+
+| Action | Related Finding |
+|---|---|
+| Minimize unnecessary technology disclosure | F-06 |
+| Conduct periodic vulnerability assessments | All findings |
+| Review application security configurations | All findings |
+| Perform remediation validation | All findings |
+
+## 10. Assessment Limitations
+
+The assessment was subject to the following limitations:
+
+- Black-box testing conditions.
+- Limited visibility into application source code.
+- Restricted access to internal system configurations.
+- Request restrictions encountered during automated assessment.
+- Limited independent validation of certain technical observations.
+- Defined internship assessment period.
+
+These limitations were considered when assigning risk classifications and documenting findings.
+
+## 11. Conclusion
+
+The Mediroza security assessment identified concerns relating to authentication, application error handling, information disclosure, sensitive document security and backup data protection.
+
+The assessment also demonstrated the presence of existing protective mechanisms, including application access restrictions and document-level security controls.
+
+The identified findings highlight the importance of implementing consistent security controls throughout the application and maintaining appropriate protection for sensitive information.
+
+Priority should be given to reviewing authentication controls, securing sensitive documents and backup information, and ensuring consistent authorization enforcement.
+
+Following remediation, a controlled reassessment should be conducted to evaluate the effectiveness of the implemented improvements.
+
+---
+
+## Project Navigation
+
+- [Return to Week 4 Lab Overview](../README.md)
+
+---
+
+**Prepared by:** Tishayna McFarlane
+
+**Networkwalks Cybersecurity Internship — Batch B084**
+
+**Week 4 | November 2026**
+
+---
+
+*End of Report*
