@@ -300,7 +300,7 @@ The findings and recommendations provide a foundation for further security revie
 
 ---
 
-**Prepared by Tashayna McIntosh**
+**Prepared by Tishayna McFarlane**
 
 Networkwalks Cybersecurity Internship — Batch B084
 
